@@ -1,0 +1,30 @@
+services:
+  # Backend - FastAPI WebSocket Server
+  - type: web
+    name: realtime-chat-api
+    runtime: python
+    repo: https://github.com/YOUR_USERNAME/realtime-chat
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://realtime-chat-frontend.onrender.com
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # Frontend - Static Site
+  - type: web
+    name: realtime-chat-frontend
+    runtime: static
+    repo: https://github.com/YOUR_USERNAME/realtime-chat
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+    envVars:
+      - key: VITE_WS_URL
+        value: wss://realtime-chat-api.onrender.com
